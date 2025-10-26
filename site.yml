@@ -1,0 +1,13 @@
+- hosts: zabbix_server
+  become: yes
+  vars:
+    zabbix_container_ip: 172.18.0.3
+  roles:
+    - zabbix_server_docker
+
+- hosts: monitored_hosts
+  become: yes
+  vars:
+    zabbix_container_ip: 172.18.0.3
+  roles:
+    - zabbix_agent

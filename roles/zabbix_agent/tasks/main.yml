@@ -1,0 +1,22 @@
+- name: Install Zabbix agent
+  apt:
+    name: zabbix-agent
+    state: present
+    update_cache: yes
+
+- name: Configure Zabbix agent
+  lineinfile:
+    path: /etc/zabbix/zabbix_agentd.conf
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    state: present
+  loop:
+    - { regexp: '^Server=', line: "Server={{ zabbix_container_ip }}" }
+    - { regexp: '^ServerActive=', line: "ServerActive={{ zabbix_container_ip }}" }
+    - { regexp: '^Hostname=', line: "Hostname={{ inventory_hostname }}" }
+
+- name: Ensure Zabbix agent is running
+  systemd:
+    name: zabbix-agent
+    state: restarted
+    enabled: yes
